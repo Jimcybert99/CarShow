@@ -1,0 +1,54 @@
+.score-label {
+  min-width: 2.5rem;
+  display: inline-block;
+  text-align: center;
+  font-weight: 600;
+}
+.vehicle-card { border-radius: 1rem; }
+
+.photo-drop.drag-over {
+  outline: 2px dashed #0d6efd;
+  background-color: #e7f1ff;
+}
+/* Mobile-friendly tweaks */
+.vehicle-card { border-radius: 1rem; }
+
+/* Bigger, easier-to-drag slider on touch */
+.range-touch {
+  /* extra vertical hitbox without breaking layout */
+  padding: .5rem 0;
+}
+.range-touch::-webkit-slider-thumb {
+  height: 28px; width: 28px; border-radius: 50%;
+}
+.range-touch::-moz-range-thumb {
+  height: 28px; width: 28px; border-radius: 50%;
+}
+
+/* Score value next to slider */
+.score-pill {
+  min-width: 2.25rem;
+  padding: .25rem .5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-align: center;
+  background: #f1f3f5;
+}
+
+/* Image maintains aspect ratio and covers the box */
+.object-fit-cover { object-fit: cover; }
+
+/* Sticky submit bar (phones) */
+.submit-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+}
+@media (min-width: 576px) {
+  .submit-bar { border-top-left-radius: .5rem; border-top-right-radius: .5rem; }
+}
+
+/* Optional: tighten spacing on very small screens */
+@media (max-width: 420px) {
+  .form-label { font-size: .95rem; }
+}

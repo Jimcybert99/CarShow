@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Vehicles · Admin{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Manage Vehicles</h1>
+<div class="row g-4">
+  <!-- Add vehicle -->
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Add Vehicle</h2>
+        <form method="post">
+          <input type="hidden" name="action" value="add">
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label">Registration #</label>
+              <input class="form-control" type="number" required name="registration_no" min="1">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Owner Name</label>
+              <input class="form-control" name="owner_name">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Phone</label>
+              <input class="form-control" name="phone" placeholder="(555) 555‑5555">
+            </div>
+            <div class="col-6 d-flex align-items-end">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="under21" id="u21">
+                <label class="form-check-label" for="u21">Under 21</label>
+              </div>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Make</label>
+              <input class="form-control" name="make">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Model</label>
+              <input class="form-control" name="model">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Year</label>
+              <input class="form-control" name="year">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Category</label>
+              <input class="form-control" name="category" placeholder="e.g., Classic, Muscle, Import">
+            </div>
+          </div>
+          <button class="btn btn-primary mt-3">Add Vehicle</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current vehicles + photo upload -->
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Current Vehicles</h2>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Reg #</th><th>Info</th><th>Photo</th><th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in vehicles %}
+              <tr>
+                <td class="fw-semibold">{{ v.registration_no }}</td>
+                <td class="small">
+                  {{ v.year or '—' }} {{ v.make or '' }} {{ v.model or '' }}<br>
+                  <span class="text-muted">Cat:</span> {{ v.category or '—' }}<br>
+                  <span class="text-muted">Owner:</span> {{ v.owner_name or '—' }}{% if v.under21 %} <span class="badge text-bg-info">U21</span>{% endif %}{% if v.phone %} — {{ v.phone }}{% endif %}
+                </td>
+                <td style="min-width: 220px;">
+                  <div class="photo-drop border rounded p-2 bg-light" data-vid="{{ v.id }}" tabindex="0">
+                    {% if v.photo_path %}
+                      <img class="img-fluid rounded mb-1" src="{{ url_for('static', filename=v.photo_path) }}" alt="Photo for #{{ v.registration_no }}">
+                    {% else %}
+                      <div class="text-center text-muted" style="height: 100px; display:flex; align-items:center; justify-content:center;">
+                        Drag & drop photo here or click
+                      </div>
+                    {% endif %}
+                  </div>
+                  <input class="d-none photo-file" type="file" accept=".jpg,.jpeg,.png,.webp,.gif">
+                  <div class="small text-muted" id="uploadStatus-{{ v.id }}"></div>
+                </td>
+                <td class="text-end">
+                  <form method="post" class="d-inline">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="vehicle_id" value="{{ v.id }}">
+                    <button class="btn btn-outline-danger btn-sm">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="form-text">Supported: JPG, PNG, WEBP, GIF. Photos are shown to judges.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

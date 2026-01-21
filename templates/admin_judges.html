@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Judges · Admin{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Manage Judges</h1>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Add Judge</h2>
+        <form method="post">
+          <input type="hidden" name="action" value="add">
+          <div class="mb-2">
+            <label class="form-label">Username</label>
+            <input class="form-control" name="username" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" name="password" required>
+          </div>
+          <button class="btn btn-primary">Add Judge</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Current Judges</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Username</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {% for j in judges %}
+              <tr>
+                <td>{{ j.username }}</td>
+                <td>{{ 'Active' if j.active else 'Inactive' }}</td>
+                <td class="text-end">
+                  <form method="post" class="d-inline">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="user_id" value="{{ j.id }}">
+                    <button class="btn btn-outline-danger btn-sm">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Judge · Car Show Judging{% endblock %}
+{% block content %}
+<h1 class="h5 mb-3">Judge Scores</h1>
+
+<form method="post" action="{{ url_for('judge_submit') }}" id="judgeForm">
+  {% for v in vehicles %}
+    {% set existing = vote_map.get(v.id) %}
+    {% set bp = existing.body_paint if existing else 8 %}
+    {% set it = existing.interior if existing else 5 %}
+    {% set eb = existing.engine_bay if existing else 8 %}
+    {% set sr = existing.safety_reliability if existing else 5 %}
+    {% set pr = existing.presentation if existing else 20 %}
+    {% set da = existing.display_activity if existing else 5 %}
+    {% set total_score = bp + it + eb + sr + pr + da %}
+
+    <div class="card mb-3 vehicle-card">
+      <div class="card-body">
+        <!-- Header: reg + quick meta -->
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-2">
+          <div class="d-flex flex-column">
+            <span class="fw-semibold">Registration #{{ v.registration_no }}</span>
+            <small class="text-muted">
+              {{ v.year or 'Year' }} {{ v.make or 'Make' }} {{ v.model or 'Model' }}
+              • Owner: {{ v.owner_name or '—' }}
+              {% if v.under21 %} • <span class="badge text-bg-info">Under 21</span>{% endif %}
+            </small>
+          </div>
+          <span class="badge text-bg-secondary">{{ v.category or 'Category' }}</span>
+        </div>
+
+        <!-- Photo first on mobile -->
+        <div class="row g-3 align-items-start">
+          <div class="col-12 col-md-4">
+            <div class="ratio ratio-4x3 rounded overflow-hidden bg-light">
+              {% if v.photo_path %}
+                <img class="object-fit-cover" src="{{ url_for('static', filename=v.photo_path) }}"
+                     alt="Vehicle photo for #{{ v.registration_no }}">
+              {% else %}
+                <div class="d-flex align-items-center justify-content-center text-muted">No photo</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Sliders -->
+          <div class="col-12 col-md-8">
+            {% macro slider(label, name, minv, maxv, val, vid) -%}
+            <div class="mb-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <label class="form-label mb-1 me-2">{{ label }}</label>
+                <small class="text-muted">(<span>{{ minv }}</span>–<span>{{ maxv }}</span>)</small>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <input type="range" class="form-range score-slider range-touch" min="{{ minv }}" max="{{ maxv }}" step="1"
+                       name="{{ name }}" data-vid="{{ vid }}" value="{{ val }}" aria-label="{{ label }}">
+                <span class="score-pill" id="{{ name }}-lbl-{{ vid }}">{{ val }}</span>
+              </div>
+            </div>
+            {%- endmacro %}
+
+            {{ slider('Body & Paint/Patina', 'body_paint', 1, 15, bp, v.id) }}
+            {{ slider('Interior', 'interior', 1, 10, it, v.id) }}
+            {{ slider('Engine Bay', 'engine_bay', 1, 15, eb, v.id) }}
+            {{ slider('Safety & Reliability', 'safety_reliability', 1, 10, sr, v.id) }}
+            {{ slider('Overall Presentation', 'presentation', 1, 40, pr, v.id) }}
+            {{ slider('Displays / Actively Showing', 'display_activity', 1, 10, da, v.id) }}
+
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mt-2">
+              <div class="h6 mb-0">Total: <span id="total-{{ v.id }}">{{ total_score }}</span> / 100</div>
+              <div class="form-check ms-auto">
+                <input class="form-check-input lock-checkbox" type="checkbox" value="{{ v.id }}" id="lock-{{ v.id }}"
+                       name="locked" {% if existing and existing.locked %}checked{% endif %}>
+                <label class="form-check-label" for="lock-{{ v.id }}">Lock this score (save)</label>
+              </div>
+              <small class="text-muted" id="saveStatus-{{ v.id }}"></small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keep IDs aligned for submit -->
+        <input type="hidden" name="vehicle_id" value="{{ v.id }}">
+      </div>
+    </div>
+  {% endfor %}
+
+  <!-- Hidden mirror of slider values for ordered submit; JS refreshes these -->
+  <div id="hiddenSubmitFields" class="d-none"></div>
+
+  <!-- Sticky submit bar on phones -->
+  <div class="submit-bar sticky-bottom bg-body border-top py-2">
+    <div class="container px-0 d-flex gap-2">
+      <button class="btn btn-success flex-grow-1" id="submitAllBtn" type="submit">Submit All Scores</button>
+      <a href="#top" class="btn btn-outline-secondary d-none d-sm-inline">Top</a>
+    </div>
+  </div>
+</form>
+
+<script>
+  window.JUDGE_CHECK_LOCKS = true;
+</script>
+{% endblock %}
